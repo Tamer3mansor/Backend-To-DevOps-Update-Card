@@ -1,0 +1,60 @@
+📇 كارت المتابعة — الجلسة ١: SQL & Transactions
+
+التاريخ: 9 ديسمبر 2026 · مستواك قبل: Jr/Mid · بعد: Mid ⬆️
+
+✅ اللي اتغطى
+الموضوع	تقييمي	ملاحظة
+ACID	🟡 متوسط	فاهم الفكرة، بس خلطت Atomicity بـ Isolation في الأول
+Transactions في Laravel	🟢 قوي	callback و manual، وفكرت في الـ webhook من نفسك
+فصل الـ Notification عن الـ Transaction	🟢 قوي	وصلت للـ Outbox Pattern بنفسك
+Pessimistic Locking	🟢 قوي	
+Optimistic Locking	🔴 ضعيف	الفكرة كانت مقلوبة
+Deadlocks	🟡 متوسط	قلت "أولويات"، وده قريب من Lock Ordering
+Isolation Levels	🟡 متوسط	فاهم الـ trade-off، بس أسماء المستويات والمشاكل الثلاثة جديدة عليك
+N+1 و Eager Loading	🟢 قوي	محتاج تتعود على nested with('a.b')
+Indexes	🟡 متوسط	
+Query Optimization	🟢 قوي	فلترة في الـ DB مش في PHP
+Joins	🟢 قوي	
+🎯 النقط المهمة اللي لازم تفضل في دماغك
+Atomicity = الكل أو لا حاجة. Isolation = العمليات المتوازية متشوفش بعض.
+الـ Notification والـ API الخارجي بره الـ Transaction، عن طريق Queue مع afterCommit().
+العمليات المالية: lockForUpdate() مع Lock Ordering.
+الـ Transaction تفضل قصيرة، وأي حاجة مش DB تبقى بره.
+Composite Index: الـ equality الأول والـ range الأخير.
+فلتر في الـ DB، مش في PHP.
+⚠️ نقط الضعف
+النقطة	المشكلة	التصحيح
+Atomicity vs Isolation	اتخلطوا في س١	Atomicity = داخل نفس الـ Transaction. Isolation = بين Transactions مختلفة
+Optimistic Locking	قلت "بيسمح للاتنين يتخزنوا"	بيسمح بالقراءة، وبيتحقق وقت الكتابة (WHERE version = ?)، ولو 0 rows يبقى conflict
+cursor()	قلت "للـ pagination"	cursor() للـ streaming وتقليل الـ RAM، والـ pagination بـ paginate()
+Nested eager loading	احتجت تلميح	with('children.parent')
+Low cardinality	مجاش في دماغك في سؤال الـ status	Index على column قيمه قليلة ممكن الـ DB تتجاهله
+🛠️ تصحيحات لكلامي أنا (مهم)
+
+راجعت اللي قلته وفيه حاجات لازم تتصلح:
+
+SET TRANSACTION ISOLATION LEVEL جوه DB::transaction(): في MySQL مش هيشتغل بعد ما الـ transaction بدأت. بيتنفذ قبلها أو بـ SET SESSION TRANSACTION ISOLATION LEVEL.
+isolation_level في config/database.php: مش متأكد إنه option رسمي في Laravel، فاعتبره غير مؤكد لحد ما نراجعه في الـ docs.
+Partial Index بـ ->where() في الـ migration: Laravel Blueprint مش بيدعمها، بتتعمل بـ raw SQL في PostgreSQL.
+Phantom Read في MySQL: InnoDB عند Repeatable Read بيمنعها في أغلب الحالات، فالجدول النظري مش دقيق 100% لـ MySQL.
+package reshadman/optimistic-locking: ماتأكدتش من وجوده أو اسمه، فاتحقق منه على Packagist قبل ما تعتمد عليه.
+🕳️ حاجات كنت قلت إنها ناقصة ومعديناش عليها
+Subqueries ومتى تفضلها على JOIN
+EXPLAIN بعمق (قراءة الـ execution plan كاملة)
+Safe migrations على جدول كبير في production
+🗺️ الـ Plan المحدّث
+1. SQL & Transactions      ✅ ~85%  (باقي: Subqueries + EXPLAIN + Safe Migrations)
+2. HTTP & REST             ⏭️ الجاي
+3. Linux / Nginx / Git
+4. Docker & compose
+5. CI/CD (GitHub Actions)
+6. Cloud (AWS/Azure)
+7. Security & OWASP
+8. Redis / Queues / Monitoring
+9. Terraform / K8s
+10. المشروع النهائي
+
+تعديلين مقترحين على الـ Plan:
+
+ضيف Testing (Pest/PHPUnit) قبل الـ CI/CD. الـ pipeline من غير tests ملهوش لازمة، ومراجعة كود الـ AI محتاجة tests تثق فيها.
+قدّم الـ Laravel Queues شوية، لأنك لمستها في الـ Outbox و afterCommit ومفيد تبنيها على أساس.
