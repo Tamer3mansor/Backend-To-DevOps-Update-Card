@@ -1,48 +1,72 @@
-📇 كارت المتابعة — الجلسة ١: SQL & Transactions
+# 📇 كارت المتابعة — الجلسة ١: SQL & Transactions
+**التاريخ:** 9 ديسمبر 2026 · **مستواك قبل:** Jr/Mid · **بعد:** Mid ⬆️
 
-التاريخ: 9 ديسمبر 2026 · مستواك قبل: Jr/Mid · بعد: Mid ⬆️
+---
 
-✅ اللي اتغطى
-الموضوع	تقييمي	ملاحظة
-ACID	🟡 متوسط	فاهم الفكرة، بس خلطت Atomicity بـ Isolation في الأول
-Transactions في Laravel	🟢 قوي	callback و manual، وفكرت في الـ webhook من نفسك
-فصل الـ Notification عن الـ Transaction	🟢 قوي	وصلت للـ Outbox Pattern بنفسك
-Pessimistic Locking	🟢 قوي	
-Optimistic Locking	🔴 ضعيف	الفكرة كانت مقلوبة
-Deadlocks	🟡 متوسط	قلت "أولويات"، وده قريب من Lock Ordering
-Isolation Levels	🟡 متوسط	فاهم الـ trade-off، بس أسماء المستويات والمشاكل الثلاثة جديدة عليك
-N+1 و Eager Loading	🟢 قوي	محتاج تتعود على nested with('a.b')
-Indexes	🟡 متوسط	
-Query Optimization	🟢 قوي	فلترة في الـ DB مش في PHP
-Joins	🟢 قوي	
-🎯 النقط المهمة اللي لازم تفضل في دماغك
-Atomicity = الكل أو لا حاجة. Isolation = العمليات المتوازية متشوفش بعض.
-الـ Notification والـ API الخارجي بره الـ Transaction، عن طريق Queue مع afterCommit().
-العمليات المالية: lockForUpdate() مع Lock Ordering.
-الـ Transaction تفضل قصيرة، وأي حاجة مش DB تبقى بره.
-Composite Index: الـ equality الأول والـ range الأخير.
-فلتر في الـ DB، مش في PHP.
-⚠️ نقط الضعف
-النقطة	المشكلة	التصحيح
-Atomicity vs Isolation	اتخلطوا في س١	Atomicity = داخل نفس الـ Transaction. Isolation = بين Transactions مختلفة
-Optimistic Locking	قلت "بيسمح للاتنين يتخزنوا"	بيسمح بالقراءة، وبيتحقق وقت الكتابة (WHERE version = ?)، ولو 0 rows يبقى conflict
-cursor()	قلت "للـ pagination"	cursor() للـ streaming وتقليل الـ RAM، والـ pagination بـ paginate()
-Nested eager loading	احتجت تلميح	with('children.parent')
-Low cardinality	مجاش في دماغك في سؤال الـ status	Index على column قيمه قليلة ممكن الـ DB تتجاهله
-🛠️ تصحيحات لكلامي أنا (مهم)
+## ✅ اللي اتغطى
+
+| الموضوع | تقييمي | ملاحظة |
+|---|---|---|
+| ACID | 🟡 متوسط | فاهم الفكرة، بس خلطت Atomicity بـ Isolation في الأول |
+| Transactions في Laravel | 🟢 قوي | callback و manual، وفكرت في الـ webhook من نفسك |
+| فصل الـ Notification عن الـ Transaction | 🟢 قوي | وصلت للـ Outbox Pattern بنفسك |
+| Pessimistic Locking | 🟢 قوي | |
+| Optimistic Locking | 🔴 ضعيف | الفكرة كانت مقلوبة |
+| Deadlocks | 🟡 متوسط | قلت "أولويات"، وده قريب من Lock Ordering |
+| Isolation Levels | 🟡 متوسط | فاهم الـ trade-off، بس أسماء المستويات والمشاكل الثلاثة جديدة عليك |
+| N+1 و Eager Loading | 🟢 قوي | محتاج تتعود على nested `with('a.b')` |
+| Indexes | 🟡 متوسط | |
+| Query Optimization | 🟢 قوي | فلترة في الـ DB مش في PHP |
+| Joins | 🟢 قوي | |
+
+---
+
+## 🎯 النقط المهمة اللي لازم تفضل في دماغك
+
+1. **Atomicity** = الكل أو لا حاجة. **Isolation** = العمليات المتوازية متشوفش بعض.
+2. الـ Notification والـ API الخارجي **بره** الـ Transaction، عن طريق Queue مع `afterCommit()`.
+3. العمليات المالية: `lockForUpdate()` مع Lock Ordering.
+4. الـ Transaction تفضل **قصيرة**، وأي حاجة مش DB تبقى بره.
+5. Composite Index: الـ equality الأول والـ range الأخير.
+6. فلتر في الـ DB، مش في PHP.
+
+---
+
+## ⚠️ نقط الضعف
+
+| النقطة | المشكلة | التصحيح |
+|---|---|---|
+| Atomicity vs Isolation | اتخلطوا في س١ | Atomicity = داخل نفس الـ Transaction. Isolation = بين Transactions مختلفة |
+| Optimistic Locking | قلت "بيسمح للاتنين يتخزنوا" | بيسمح بالقراءة، وبيتحقق وقت الكتابة (`WHERE version = ?`)، ولو 0 rows يبقى conflict |
+| `cursor()` | قلت "للـ pagination" | `cursor()` للـ streaming وتقليل الـ RAM، والـ pagination بـ `paginate()` |
+| Nested eager loading | احتجت تلميح | `with('children.parent')` |
+| Low cardinality | مجاش في دماغك في سؤال الـ status | Index على column قيمه قليلة ممكن الـ DB تتجاهله |
+
+---
+
+## 🛠️ تصحيحات لكلامي أنا (مهم)
 
 راجعت اللي قلته وفيه حاجات لازم تتصلح:
 
-SET TRANSACTION ISOLATION LEVEL جوه DB::transaction(): في MySQL مش هيشتغل بعد ما الـ transaction بدأت. بيتنفذ قبلها أو بـ SET SESSION TRANSACTION ISOLATION LEVEL.
-isolation_level في config/database.php: مش متأكد إنه option رسمي في Laravel، فاعتبره غير مؤكد لحد ما نراجعه في الـ docs.
-Partial Index بـ ->where() في الـ migration: Laravel Blueprint مش بيدعمها، بتتعمل بـ raw SQL في PostgreSQL.
-Phantom Read في MySQL: InnoDB عند Repeatable Read بيمنعها في أغلب الحالات، فالجدول النظري مش دقيق 100% لـ MySQL.
-package reshadman/optimistic-locking: ماتأكدتش من وجوده أو اسمه، فاتحقق منه على Packagist قبل ما تعتمد عليه.
-🕳️ حاجات كنت قلت إنها ناقصة ومعديناش عليها
-Subqueries ومتى تفضلها على JOIN
-EXPLAIN بعمق (قراءة الـ execution plan كاملة)
-Safe migrations على جدول كبير في production
-🗺️ الـ Plan المحدّث
+- **`SET TRANSACTION ISOLATION LEVEL` جوه `DB::transaction()`**: في MySQL مش هيشتغل بعد ما الـ transaction بدأت. بيتنفذ **قبلها** أو بـ `SET SESSION TRANSACTION ISOLATION LEVEL`.
+- **`isolation_level` في `config/database.php`**: مش متأكد إنه option رسمي في Laravel، فاعتبره غير مؤكد لحد ما نراجعه في الـ docs.
+- **Partial Index بـ `->where()` في الـ migration**: Laravel Blueprint مش بيدعمها، بتتعمل بـ raw SQL في PostgreSQL.
+- **Phantom Read في MySQL**: InnoDB عند Repeatable Read بيمنعها في أغلب الحالات، فالجدول النظري مش دقيق 100% لـ MySQL.
+- **package `reshadman/optimistic-locking`**: ماتأكدتش من وجوده أو اسمه، فاتحقق منه على Packagist قبل ما تعتمد عليه.
+
+---
+
+## 🕳️ حاجات كنت قلت إنها ناقصة ومعديناش عليها
+
+- **Subqueries** ومتى تفضلها على JOIN
+- **EXPLAIN** بعمق (قراءة الـ execution plan كاملة)
+- **Safe migrations** على جدول كبير في production
+
+---
+
+## 🗺️ الـ Plan المحدّث
+
+```
 1. SQL & Transactions      ✅ ~85%  (باقي: Subqueries + EXPLAIN + Safe Migrations)
 2. HTTP & REST             ⏭️ الجاي
 3. Linux / Nginx / Git
@@ -53,8 +77,168 @@ Safe migrations على جدول كبير في production
 8. Redis / Queues / Monitoring
 9. Terraform / K8s
 10. المشروع النهائي
+```
 
-تعديلين مقترحين على الـ Plan:
+**تعديلين مقترحين على الـ Plan:**
+- **ضيف Testing (Pest/PHPUnit)** قبل الـ CI/CD. الـ pipeline من غير tests ملهوش لازمة، ومراجعة كود الـ AI محتاجة tests تثق فيها.
+- **قدّم الـ Laravel Queues** شوية، لأنك لمستها في الـ Outbox و `afterCommit` ومفيد تبنيها على أساس.
 
-ضيف Testing (Pest/PHPUnit) قبل الـ CI/CD. الـ pipeline من غير tests ملهوش لازمة، ومراجعة كود الـ AI محتاجة tests تثق فيها.
-قدّم الـ Laravel Queues شوية، لأنك لمستها في الـ Outbox و afterCommit ومفيد تبنيها على أساس.
+---
+ ## تصحيحات على كلامي الأول
+
+- `Route::apiResource` بيعمل **5 routes** مش 7 (index, store, show, update, destroy). الـ 7 دي لـ `Route::resource` اللي فيها create وedit للـ HTML forms.
+- `Route::any()` **مش بتشمل `QUERY`**، لأنها بتغطي الـ methods القديمة بس. سطر `Route::match(['QUERY'], ...)` ما جربتوش، فجربه عندك قبل ما تعتمد عليه.
+
+---
+
+## 📋 كارت المتابعة
+
+**الموضوع:** HTTP وREST (باكند)
+**الحالة:** 🟡 شرح نظري خلص، التطبيق العملي لسه
+**المستوى المبدئي:** Mid-leaning. الأساسيات سليمة (3/3 صح في الاختبار) والمفاهيم مش جديدة عليك.
+
+### ✅ اللي غطيناه
+- شكل الـ request والـ response (method / headers / body / status)
+- الـ methods: GET, POST, PUT, PATCH, DELETE، وأضفنا **QUERY** (RFC 10008)
+- Status codes حسب الفئات: 2xx / 3xx / 4xx / 5xx
+- مبدأ REST: الـ URL = resource، والـ method = العملية
+- `apiResource` في Laravel
+
+### ⭐ النقط المهمة
+- **Safe vs Idempotent**: GET وQUERY آمنين. PUT وDELETE idempotent. POST لا هذا ولا ذاك.
+- **401 = مش عارفك، 403 = عارفك ومسمحلكش**
+- **422 للـ validation، 400 للـ request المكسور**
+- **QUERY** = زي POST في إن الـ query في الـ body، بس safe وcacheable. `GET` يفضل للـ queries الصغيرة.
+
+### ⚠️ نقاط الضعف / الفجوات
+- لسه ما جاوبتش السؤال العملي (routes + status codes لتطبيق tasks)، فمفيش اختبار تطبيقي لحد دلوقتي.
+- في أسئلة التقييم كنت بتجاوب من المفهوم، ومفيش لسه كود فعلي أشوفه.
+- **ما اتغطاش لسه** وهو مهم للشغل:
+  - Headers (`Content-Type`, `Accept`, `Authorization`)
+  - Idempotency في التطبيق (مثلاً POST بيتبعت مرتين بسبب retry)
+  - Pagination وfiltering
+  - Caching (`ETag`, `Cache-Control`)
+  - CORS
+  - 409, 429, 405
+  - API Resources وشكل موحد للـ error responses في Laravel
+
+### 🎯 الخطوة الجاية
+1. جاوب السؤال العملي بتاع tasks API.
+2. بعدها Headers وidempotency، ثم تصميم API كامل في Laravel (Resources + Form Requests + error format).
+3. بعدين ننقل لـ **SQL وtransactions**.
+
+---
+
+## الخطة المحدثة
+
+| # | الموضوع | الحالة |
+|---|---------|--------|
+| 1 | SQL وtransactions | ⏳ لسه |
+| 2 | **HTTP وREST** | 🟡 شغال (نظري ✅ / عملي ⏳) |
+| 3 | Linux وNginx وGit | ⏳ لسه |
+| 4 | Docker وdocker-compose | ⏳ لسه |
+| 5 | CI/CD بـ GitHub Actions | ⏳ لسه |
+| 6 | Cloud (AWS/Azure) | ⏳ لسه |
+| 7 | الأمان وauth وOWASP | ⏳ لسه |
+| 8 | Redis وqueues وmonitoring | ⏳ لسه |
+| 9 | Terraform وKubernetes | ⏳ لسه |
+| 10 | البروجكت النهائي | ⏳ لسه |
+
+**تعديل مقترح على الخطة:** أقدّم **الأمان الأساسي (auth + OWASP basics)** بعد HTTP مباشرة وأقسم الباقي على مراحل، لأن فهمك للـ headers والـ tokens هيبني عليه كل حاجة بعد كده. ولو موافق، أنقل Linux وGit قبل SQL لأنهم أساس الـ DevOps وهتحتاجهم في كل خطوة بعدها.
+
+---
+
+ابعتلي إجابة سؤال الـ tasks API لما تجهز، وأكمل منها.
+---------
+# 📇 كارت المتابعة (تحديث)
+
+## الموضوع: Nginx + PHP-FPM + HTTPS
+**الحالة:** 🟡 النظري خلص، العملي لسه ما بدأش
+
+---
+
+## ✅ اللي اتغطى
+
+| المحور | التفاصيل |
+|---|---|
+| **الصورة الكبيرة** | المتصفح ← Nginx ← PHP-FPM ← Laravel |
+| **Web Server و Reverse Proxy** | الفرق بينهم، وتصحيح تشبيه الـ VPN |
+| **PHP-FPM** | مدير workers مش compiler، والـ socket، والـ backlog |
+| **`artisan serve`** | PHP built-in server، ليه مينفعش على الإنتاج |
+| **Apache و Nginx** | `mod_php`، `.htaccess` مقابل `try_files` |
+| **الـ config** | `try_files`، قاعدة `root` على `public/`، `fastcgi_pass` و `proxy_pass` |
+| **Octane** | حل الـ bootstrap وثمنه (state leak وmemory)، ومالوش علاقة بالـ Queue |
+| **HTTPS و TLS** | سرية وهوية وسلامة، symmetric و asymmetric، ECDHE، الشهادة وسلسلة الثقة، الـ handshake |
+| **Let's Encrypt** | الـ ACME challenge، `fullchain` مقابل `cert`، تجديد الشهادة |
+| **Debugging** | خطوات 502، 404 من Nginx مقابل 404 من Laravel، أخطاء HTTPS الشائعة |
+| **البدائل** | Caddy و HAProxy و Traefik و FrankenPHP و Envoy |
+
+---
+
+## 💪 نقاط القوة
+- بتستوعب الـ concepts بسرعة (`try_files` وOctane).
+- فهمك لـ Laravel من جوه (rate limit، cache) بيساعدك تربط الحاجات.
+- بتسأل أسئلة ذكية بتكشف الخلط (FPM مقابل الـ queue، الـ compiler).
+- HTTPS اتحسن كتير من أول جلسة لآخرها.
+
+## ⚠️ نقاط الضعف (للمراجعة)
+
+| # | النقطة | الجملة اللي تثبّتها | الأولوية |
+|---|---|---|---|
+| 1 | **الـ debugging** | "اتبع الدليل، متخمّنش" | 🔴 عالية |
+| 2 | **قاعدة الـ root** | "جوه الـ root يتحمّل، برّاه آمن" | 🔴 عالية |
+| 3 | **دور الـ private key** | "بيوقّع بس، وعمره ما يسيب السيرفر" | 🟠 متوسطة |
+| 4 | **الـ ACME challenge** | "بيثبت للـ CA إنك صاحب الدومين" | 🟠 متوسطة |
+| 5 | **أوامر Linux** (`systemctl`، الصلاحيات، الـ logs) | هتظهر في التمرين | 🟡 هنراقبها |
+
+**أخطاء حصلت واتصححت** (راجعها): الـ `.env` والـ `root`، و404 من Nginx مش مشكلة FPM، والـ private key مش عند "مستقبل الطلب".
+
+---
+
+## ❓ مفتوح عندك
+1. **"إيه اللي لازم تفهمه بنفسك في الـ DevOps وإيه اللي تسيبه للـ AI؟"** لسه مجاوبتش عليه (سؤال 13)، وده بيحدد أولويات الخطة كلها.
+2. **اختبار الاسترجاع بعد 24 ساعة:** جاوب أسئلة المراجعة الـ 14 في المستند من غير ما تبص، وبلّغني بالنتيجة.
+
+---
+
+## 🛠️ الجانب العملي
+
+| المرحلة | الحالة |
+|---|---|
+| تثبيت Docker | ✅ تم |
+| 0: التأكد من التثبيت | ⏳ |
+| 1: Nginx لوحده | ⏳ |
+| 2: Nginx + PHP-FPM بملف PHP | ⏳ |
+| 3: كسر الـ config وتفسير الأخطاء (4 تجارب) | ⏳ |
+| 4: مشروع Laravel حقيقي | ⏳ |
+
+---
+
+## 🗺️ موقعك في الخطة
+
+| البند | الحالة |
+|---|---|
+| SQL و transactions | ⬜ لسه |
+| HTTP و REST | 🟨 جزئي (اتلمسنا في الـ headers والـ status codes والـ proxy، بس مش بالتفصيل) |
+| Linux و Nginx و Git | 🟨 Nginx نظري خلص، Linux و Git لسه |
+| Docker و docker-compose | 🟨 اتثبّت، التمرين جاي |
+| CI/CD | ⬜ |
+| Cloud (AWS/Azure) | ⬜ |
+| الأمان و OWASP | 🟨 جزئي (حماية `.env` والـ private key) |
+| Redis و monitoring | ⬜ |
+| Terraform و Kubernetes | ⬜ |
+| المشروع النهائي | ⬜ |
+
+## 🔄 اقتراحات لتعديل الخطة
+1. **قدّم Linux CLI قبل ما نبعد في Docker.** هتحتاجه في كل تمرين: `systemctl`، `chmod`، `tail -f`، `grep`، `ps`. حتة صغيرة (يومين) بتوفر عليك ساعات debugging.
+2. **اعمل HTTP و REST بعد Docker مباشرة.** بتكمل الـ headers والـ status codes والـ caching اللي ظهرت معانا.
+3. **بعد Nginx جرّب Load Balancing و Caching و Rate Limiting** (الخيار ج اللي أجّلناه)، لأنها تقاطع الـ backend والـ DevOps بشكل واضح.
+
+---
+
+## ▶️ الخطوة الجاية
+1. نفّذ المرحلة 0 و1 و2 من التمرين، وابعتلي `docker compose ps` والنتيجة لـ `/` و`/users/5`.
+2. جرّب تجارب الكسر الأربعة واكتب توقعك قبل كل واحدة.
+3. جاوب سؤال 13 لو عندك وقت.
+
+بعد ما تبعتلي نتيجة التمرين، هحدّث الكارت بنتيجته. 👍
